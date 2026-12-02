@@ -186,6 +186,45 @@ th.right { text-align: right; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .modal { max-height: calc(100vh - 40px); overflow-y: auto; }
 
+/* CALENDÁRIO DE VENCIMENTOS */
+.venc-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin-bottom: 16px; }
+.venc-day { background: var(--bg3); border: 1px solid transparent; border-radius: 6px; padding: 5px 2px; text-align: center; min-height: 40px; }
+.venc-day .vd-n { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.venc-day .vd-v { font-size: 10px; font-family: var(--mono); font-weight: 500; margin-top: 2px; color: var(--accent); }
+.venc-day.has { background: rgba(59,111,212,0.10); cursor: help; }
+.venc-day.pago { background: rgba(15,154,92,0.10); }
+.venc-day.pago .vd-v { color: var(--accent2); }
+.venc-day.atraso { background: rgba(220,38,38,0.10); }
+.venc-day.atraso .vd-v { color: var(--danger); }
+.venc-day.past { opacity: 0.55; }
+.venc-day.today { border-color: var(--accent); opacity: 1; }
+.venc-day.today .vd-n { color: var(--accent); font-weight: 600; }
+.venc-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.venc-box { background: var(--bg3); border-radius: 10px; padding: 10px 12px; }
+.venc-box .vb-t { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.venc-box .vb-v { font-family: var(--mono); font-size: 18px; font-weight: 500; margin-top: 4px; }
+.venc-split .vb-s { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.venc-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.venc-row:last-child { border-bottom: none; }
+.venc-row.is-paid { opacity: 0.5; }
+.venc-row .vr-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.venc-row .vr-val { font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.venc-row .vr-flag { font-size: 10px; font-weight: 600; color: var(--danger); margin-left: 6px; }
+.venc-dia { width: 44px; text-align: center; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-family: var(--mono); font-size: 12px; padding: 3px 2px; outline: none; }
+.venc-dia:focus { border-color: var(--accent); }
+.venc-sub { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 0 4px; }
+
+/* RAIO-X ASSINATURAS */
+.ass-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ass-row:last-child { border-bottom: none; }
+.ass-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+.ass-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin: 6px 0 5px; }
+.ass-bar div { height: 100%; background: var(--warn); border-radius: 2px; }
+.ass-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+.ass-rev { font-size: 11px; padding: 2px 9px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; font-family: var(--sans); white-space: nowrap; }
+.ass-rev:hover { color: var(--accent); border-color: var(--accent); }
+.ass-warn { color: var(--warn); font-weight: 500; }
+
 /* SCROLLBAR */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -243,6 +282,8 @@ th.right { text-align: right; }
   .hist-opt, .hist-opt2 { display: none; }
   .hist-detail > td { padding: 12px 8px; }
   .hist-detail table { font-size: 11.5px; }
+  .venc-grid { grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .venc-split { grid-template-columns: 1fr; }
   .bottom-nav-item.active { color: var(--accent); }
 
   .metrics-row { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -717,7 +758,7 @@ th.right { text-align: right; }
     </div>
   </section>
   <section id="page-checklist" class="page">
-    <div class="page-header"><h1>Check list</h1><p>Assinaturas e gastos do cartão de crédito</p></div>
+    <div class="page-header"><h1>Check list</h1><p>Cartão de crédito, vencimentos do mês e assinaturas</p></div>
     <div class="card">
       <div class="card-header">
         <span class="card-title">Cartão de crédito</span>
@@ -744,42 +785,27 @@ th.right { text-align: right; }
 
     <div class="card" style="margin-top:16px">
       <div class="card-header">
-        <span class="card-title">Mercado</span>
-        <span class="badge badge-blue" id="merc-total-badge">Total: R$ 0</span>
+        <span class="card-title">Calendário de vencimentos</span>
+        <span class="badge badge-blue" id="venc-total-badge">Total: R$ 0</span>
       </div>
-      <table>
-        <thead><tr><th>Item</th><th>Categoria</th><th>Quantidade</th><th class="right">Valor (R$)</th><th></th></tr></thead>
-        <tbody id="merc-tbody"></tbody>
-      </table>
-      <div style="display:flex;gap:8px;align-items:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap">
-        <div class="form-group" style="margin:0;flex:2;min-width:120px"><label>Item</label>
-          <input id="merc-new-name" type="text" placeholder="Ex: Arroz"
-            style="width:100%;font-size:12px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);outline:none;">
-        </div>
-        <div class="form-group" style="margin:0;flex:1;min-width:90px"><label>Categoria</label>
-          <input id="merc-new-cat" type="text" placeholder="Ex: Cozinha"
-            style="width:100%;font-size:12px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);outline:none;">
-        </div>
-        <div class="form-group" style="margin:0;flex:1;min-width:80px"><label>Quantidade</label>
-          <input id="merc-new-qtd" type="text" placeholder="Ex: 1kg"
-            style="width:100%;font-size:12px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);outline:none;">
-        </div>
-        <div class="form-group" style="margin:0;flex:1;min-width:80px"><label>Valor (R$)</label>
-          <input id="merc-new-val" type="number" step="0.01" placeholder="0.00"
-            style="width:100%;font-size:12px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--mono);outline:none;">
-        </div>
-        <div class="form-group" style="margin:0"><label>&nbsp;</label>
-          <button class="btn btn-primary" onclick="addMercItem()" style="padding:6px 14px;font-size:12px">+ Adicionar</button>
-        </div>
+      <div class="venc-grid" id="venc-grid"></div>
+      <div class="venc-split" id="venc-split"></div>
+      <div id="venc-lista"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+        <span>Adiantamento (dia 15):</span>
+        <input id="venc-adiant" type="number" step="1" placeholder="R$" oninput="renderCalendario();saveData()"
+          style="width:100px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:12px;padding:4px 8px;outline:none;">
+        <span style="flex-basis:100%;line-height:1.5">O dia de cada conta vem do campo Data (ex.: "Todo dia 10") ou pode ser ajustado na lista acima. A fatura usa o total do cartão.</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-header"><span class="card-title">Gastos por categoria</span></div>
-      <div class="grid-2" style="align-items:center">
-        <div class="chart-wrap" style="height:240px"><canvas id="chartMerc" aria-label="Gastos por categoria no mercado"></canvas></div>
-        <div id="merc-legend"></div>
+      <div class="card-header">
+        <span class="card-title">Raio-X das assinaturas</span>
+        <span class="badge badge-warn" id="ass-badge">—</span>
       </div>
+      <div class="metrics-row" id="ass-metrics" style="margin-bottom:12px"></div>
+      <div id="ass-lista"></div>
     </div>
   </section>
   <section id="page-simulador" class="page">
@@ -930,89 +956,9 @@ function nav(id) {
 }
 
 // DATA
-// Mercado
-let mercItems = [
-  {name:'Feijao',               cat:'Cozinha',  qtd:'1kg',        val:9},
-  {name:'Arroz',                cat:'Cozinha',  qtd:'1kg',        val:12},
-  {name:'Frutas',               cat:'Cozinha',  qtd:'kg',         val:12},
-  {name:'Salada/Legume',        cat:'Cozinha',  qtd:'kg',         val:10},
-  {name:'Oleo',                 cat:'Cozinha',  qtd:'900ml',      val:9},
-  {name:'Doces/Sobremesas',     cat:'Cozinha',  qtd:'kg',         val:20},
-  {name:'Heineken',             cat:'Cozinha',  qtd:'12 unidades',val:75},
-  {name:'Carne',                cat:'Cozinha',  qtd:'kg',         val:150},
-  {name:'Cafe',                 cat:'Cozinha',  qtd:'1 pct',      val:50},
-  {name:'Suco',                 cat:'Cozinha',  qtd:'L',          val:30},
-  {name:'Refrigerante',         cat:'Cozinha',  qtd:'L',          val:40},
-  {name:'Paes',                 cat:'Cozinha',  qtd:'Sal/Forma',  val:20},
-  {name:'Queijo',               cat:'Cozinha',  qtd:'kg',         val:50},
-  {name:'Presunto/Peito Peru',  cat:'Cozinha',  qtd:'kg',         val:40},
-  {name:'Azeitona',             cat:'Cozinha',  qtd:'1 uni',      val:17},
-  {name:'Temperos',             cat:'Cozinha',  qtd:'unidades',   val:30},
-  {name:'Ovos',                 cat:'Cozinha',  qtd:'12uni',      val:20},
-  {name:'Macarrao',             cat:'Cozinha',  qtd:'1kg',        val:12},
-  {name:'Detergente',           cat:'Faxina',   qtd:'1',          val:3},
-  {name:'Esponja',              cat:'Faxina',   qtd:'1',          val:5},
-  {name:'Desinfetante',         cat:'Faxina',   qtd:'1',          val:8},
-  {name:'Sab\u00e3o em p\u00f3 (1,5kg)',cat:'Faxina',qtd:'1',    val:30},
-  {name:'Limpador multiuso',    cat:'Faxina',   qtd:'1',          val:10},
-  {name:'Sacos de lixo',        cat:'Faxina',   qtd:'1',          val:25},
-  {name:'Amaciante',            cat:'Faxina',   qtd:'1',          val:25},
-  {name:'Papel H',              cat:'Higiene',  qtd:'1',          val:20},
-  {name:'Sabonete',             cat:'Higiene',  qtd:'1',          val:6},
-  {name:'Pasta de Dente',       cat:'Higiene',  qtd:'1',          val:20},
-  {name:'Fio Dental',           cat:'Higiene',  qtd:'1',          val:15},
-  {name:'Desodorante',          cat:'Higiene',  qtd:'1',          val:25},
-  {name:'Shampoos',             cat:'Higiene',  qtd:'1',          val:25},
-  {name:'Cremes de pele',       cat:'Higiene',  qtd:'1',          val:25},
-  {name:'Cotonete',             cat:'Higiene',  qtd:'1',          val:6},
-];
+// Mercado (legado: a lista agora vive no outro HTML; mantida só para não apagar dados antigos no Firebase)
+let mercItems = [];
 
-function renderMercItems() {
-  const total = mercItems.reduce((a, m) => a + m.val, 0);
-  const badge = document.getElementById('merc-total-badge');
-  if (badge) badge.textContent = 'Total: ' + brl(total);
-
-  const tbody = document.getElementById('merc-tbody');
-  if (!tbody) return;
-
-  const rows = mercItems.map(function(m, i) {
-    var esc = String(m.name).replace(/\x22/g,'&quot;');
-    var escCat = String(m.cat).replace(/\x22/g,'&quot;');
-    var escQtd = String(m.qtd||'').replace(/\x22/g,'&quot;');
-    var nameIn = '<input value="'+esc+'" onchange="mercItems['+i+'].name=this.value;renderMercItems()" style="width:100%;'+INLINE_STYLE+'"'+FOCUS_BLUR+'>';
-    var catIn  = '<input value="'+escCat+'" onchange="mercItems['+i+'].cat=this.value;renderMercItems()" style="width:100%;'+INLINE_STYLE+'"'+FOCUS_BLUR+'>';
-    var qtdIn  = '<input value="'+escQtd+'" onchange="mercItems['+i+'].qtd=this.value;renderMercItems()" style="width:80px;'+INLINE_STYLE+'"'+FOCUS_BLUR+'>';
-    var valIn  = '<input type="number" step="0.01" value="'+m.val.toFixed(2)+'" onchange="mercItems['+i+'].val=parseFloat(this.value)||0;renderMercItems()" style="'+INLINE_STYLE_MONO+'"'+FOCUS_BLUR+'>';
-    return '<tr><td>'+nameIn+'</td><td>'+catIn+'</td><td>'+qtdIn+'</td><td class="right">'+valIn+'</td><td><button class="btn-danger" onclick="delMercItem('+i+')">&#10005;</button></td></tr>';
-  }).join('');
-
-  var footer = mercItems.length > 0
-    ? '<tr style="font-weight:600;border-top:1px solid var(--border2)"><td colspan="3" style="color:var(--muted)">Total</td><td class="right mono" style="color:var(--accent)">'+brl(total)+'</td><td></td></tr>'
-    : '';
-
-  tbody.innerHTML = rows + footer;
-  saveData();
-  buildMercChart();
-}
-
-function addMercItem() {
-  const name = document.getElementById('merc-new-name').value.trim();
-  const cat  = document.getElementById('merc-new-cat').value.trim() || '—';
-  const qtd  = document.getElementById('merc-new-qtd').value.trim() || '1';
-  const val  = parseFloat(document.getElementById('merc-new-val').value) || 0;
-  if (!name) return;
-  mercItems.push({name, cat, qtd, val});
-  renderMercItems();
-  document.getElementById('merc-new-name').value = '';
-  document.getElementById('merc-new-cat').value  = '';
-  document.getElementById('merc-new-qtd').value  = '';
-  document.getElementById('merc-new-val').value  = '';
-}
-
-function delMercItem(i) {
-  mercItems.splice(i, 1);
-  renderMercItems();
-}
 
 
 // Cartão de crédito
@@ -1300,6 +1246,8 @@ function renderSaidas() {
   if (window.buildBarChart) window.buildBarChart();
   if (window.buildGastosChart) window.buildGastosChart();
   updateAutonomia();
+  renderCalendario();
+  renderAssinaturas();
   // Update patrimônio total with new saldo inicial
   const totalPatrimonio = caixinhas.reduce((a, c) => a + c.real, 0) + saldoInicial;
   const elPat = document.getElementById('resumo-patrimonio');
@@ -1669,6 +1617,7 @@ function renderTx() {
     </tr>`).join('');
 
   refreshCatDropdown();
+  renderCalendario();
   if (window.buildPatChart) window.buildPatChart();
   if (window.buildBarChart) window.buildBarChart();
   updateNivel();
@@ -2142,47 +2091,155 @@ function renderSimFii() {
 
 function calcSimFii() { renderSimFii(); saveData(); }
 
-// MERCADO CHART
-let mercChart = null;
-function buildMercChart() {
-  const ctx = document.getElementById('chartMerc');
-  if (!ctx) return;
 
-  // Group by category
-  const grouped = {};
-  mercItems.forEach(m => {
-    grouped[m.cat] = (grouped[m.cat] || 0) + m.val;
+// CALENDÁRIO DE VENCIMENTOS
+// Dia de vencimento: campo "dia" (editado no calendário) ou "dia X" no texto da Data/Descrição
+function diaVenc(t) {
+  const n = parseInt(t.dia, 10);
+  if (n >= 1 && n <= 31) return n;
+  const re = /dia\s*(\d{1,2})/i;
+  const m = re.exec(String(t.data || '')) || re.exec(String(t.desc || ''));
+  if (m) { const d = +m[1]; if (d >= 1 && d <= 31) return d; }
+  return null;
+}
+
+function setDiaVenc(i, v) {
+  const n = parseInt(v, 10);
+  if (n >= 1 && n <= 31) txDesp[i].dia = n; else delete txDesp[i].dia;
+  renderCalendario();
+  saveData();
+}
+
+function renderCalendario() {
+  const grid = document.getElementById('venc-grid');
+  if (!grid) return;
+  const ccTotal = ccItems.reduce((a, c) => a + (+c.val || 0), 0);
+  const hoje = new Date();
+  const diaHoje = hoje.getDate();
+  const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+
+  const itens = txDesp.map((t, i) => {
+    const ehCartao = t.cat === 'Cartao de Credito';
+    const d = diaVenc(t);
+    return {
+      i, t, ehCartao,
+      dia: d == null ? null : Math.min(d, ultimoDia),
+      val: ehCartao ? ccTotal : (+t.val || 0),
+      aporte: t.cat === 'Investimentos',
+    };
   });
-  const labels = Object.keys(grouped);
-  const data   = Object.values(grouped);
-  const total  = data.reduce((a, b) => a + b, 0);
-  const COLORS = ['#5b8dee','#3ecf8e','#f5a623','#9b72f2','#e05555','#e87d3e','#4bc9a8','#c97cb9'];
+  const comDia = itens.filter(x => x.dia != null).sort((a, b) => a.dia - b.dia || b.val - a.val);
+  const semDia = itens.filter(x => x.dia == null);
+  const total  = itens.reduce((a, x) => a + x.val, 0);
 
-  if (mercChart) mercChart.destroy();
-  mercChart = new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels,
-      datasets: [{ data, backgroundColor: COLORS.slice(0, labels.length), borderWidth: 0, hoverOffset: 6 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '60%',
-      plugins: { legend: { display: false } }
+  const badge = document.getElementById('venc-total-badge');
+  if (badge) badge.textContent = 'Total: ' + brl0(total);
+
+  // Grade de dias
+  let cells = '';
+  for (let d = 1; d <= ultimoDia; d++) {
+    const doDia = comDia.filter(x => x.dia === d);
+    const soma = doDia.reduce((a, x) => a + x.val, 0);
+    const cls = ['venc-day'];
+    if (doDia.length) {
+      const todosPagos = doDia.every(x => x.t.paid);
+      cls.push('has');
+      if (todosPagos) cls.push('pago');
+      else if (d < diaHoje) cls.push('atraso');
     }
-  });
-
-  const leg = document.getElementById('merc-legend');
-  if (leg) {
-    leg.innerHTML = labels.map((l, i) => {
-      const pct = total > 0 ? (data[i] / total * 100).toFixed(1) : '0';
-      return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
-        '<div style="width:10px;height:10px;border-radius:3px;background:' + COLORS[i] + ';flex-shrink:0"></div>' +
-        '<div style="flex:1;font-size:13px">' + l + '</div>' +
-        '<div style="font-family:var(--mono);font-size:12px;color:var(--muted)">' + pct + '%</div>' +
-        '<div style="font-family:var(--mono);font-size:13px">' + brl0(data[i]) + '</div>' +
-        '</div>';
-    }).join('');
+    if (d < diaHoje) cls.push('past');
+    if (d === diaHoje) cls.push('today');
+    const tip = doDia.map(x => x.t.desc + ': ' + brl0(x.val) + (x.t.paid ? ' (pago)' : '')).join('\n');
+    cells += '<div class="' + cls.join(' ') + '"' + (tip ? ' title="' + escHtml(tip) + '"' : '') + '>' +
+      '<div class="vd-n">' + d + '</div>' +
+      (soma > 0 ? '<div class="vd-v">' + (soma >= 1000 ? (soma / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(soma)) + '</div>' : '') +
+    '</div>';
   }
+  grid.innerHTML = cells;
+
+  // Antes x depois do adiantamento
+  const ant = comDia.filter(x => x.dia < 15).reduce((a, x) => a + x.val, 0);
+  const dep = comDia.filter(x => x.dia >= 15).reduce((a, x) => a + x.val, 0);
+  const semDiaTot = semDia.reduce((a, x) => a + x.val, 0);
+  const adiant = parseFloat(document.getElementById('venc-adiant')?.value) || 0;
+  const entradas = txRend.filter(t => t.cat === 'entrada').reduce((a, t) => a + (+t.val || 0), 0);
+  const sobraTxt = (receita, contas, nome) => {
+    const sobra = receita - contas;
+    return 'Coberto pelo ' + nome + ' (' + brl0(receita) + '): sobra <b style="color:' + (sobra >= 0 ? 'var(--accent2)' : 'var(--danger)') + '">' + sinal(sobra) + '</b>';
+  };
+  const subAnt = adiant > 0 ? sobraTxt(entradas - adiant, ant, 'pagamento') : 'Pagas com o pagamento do fim do mês anterior';
+  const subDep = adiant > 0 ? sobraTxt(adiant, dep, 'adiantamento') : 'Informe o adiantamento abaixo para ver a sobra';
+  document.getElementById('venc-split').innerHTML =
+    '<div class="venc-box"><div class="vb-t">Dia 1 a 14</div><div class="vb-v">' + brl0(ant) + '</div><div class="vb-s">' + subAnt + '</div></div>' +
+    '<div class="venc-box"><div class="vb-t">Dia 15 a ' + ultimoDia + '</div><div class="vb-v">' + brl0(dep) + '</div><div class="vb-s">' + subDep + '</div></div>' +
+    (semDia.length ? '<div class="vb-s" style="grid-column:1/-1;margin:0">' + semDia.length + ' conta' + (semDia.length > 1 ? 's' : '') + ' sem dia definido (' + brl0(semDiaTot) + ') fora da divisão — defina o dia na lista.</div>' : '');
+
+  // Lista
+  const linha = x => {
+    const t = x.t;
+    const atrasada = !t.paid && x.dia != null && x.dia < diaHoje;
+    const check = t.paid
+      ? 'background:rgba(15,154,92,0.15);color:var(--accent2);border:1.5px solid rgba(15,154,92,0.4);'
+      : 'background:transparent;color:transparent;border:1.5px solid var(--border2);';
+    return '<div class="venc-row' + (t.paid ? ' is-paid' : '') + '">' +
+      '<button onclick="txDesp[' + x.i + '].paid=!txDesp[' + x.i + '].paid;renderTx();saveData()" title="' + (t.paid ? 'Pago' : 'Marcar como pago') + '" style="' + check + 'border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;">&#10003;</button>' +
+      '<input class="venc-dia" type="number" min="1" max="31" placeholder="—" value="' + (x.dia == null ? '' : x.dia) + '" onchange="setDiaVenc(' + x.i + ',this.value)" title="Dia do vencimento">' +
+      '<span class="vr-desc">' + escHtml(t.desc) + (x.ehCartao ? ' <span class="cat-tag">fatura</span>' : '') + (x.aporte ? ' <span class="cat-tag" style="background:rgba(124,58,237,0.1);color:var(--purple)">aporte</span>' : '') +
+        (atrasada ? '<span class="vr-flag">venceu</span>' : '') + '</span>' +
+      '<span class="vr-val">' + brl(x.val) + '</span>' +
+    '</div>';
+  };
+  let lista = comDia.map(linha).join('');
+  if (semDia.length) lista += '<div class="venc-sub">Sem dia definido</div>' + semDia.map(linha).join('');
+  document.getElementById('venc-lista').innerHTML = lista || '<div style="font-size:12px;color:var(--muted);padding:6px 0">Nenhuma despesa lançada.</div>';
+}
+
+// RAIO-X DAS ASSINATURAS (itens do cartão)
+function marcarRevisado(i) {
+  ccItems[i].revisado = new Date().toISOString().slice(0, 10);
+  renderAssinaturas();
+  saveData();
+}
+
+function renderAssinaturas() {
+  const lista = document.getElementById('ass-lista');
+  if (!lista) return;
+  const mensal = ccItems.reduce((a, c) => a + (+c.val || 0), 0);
+  const anual = mensal * 12;
+  const entradas = txRend.filter(t => t.cat === 'entrada').reduce((a, t) => a + (+t.val || 0), 0);
+  const pctRenda = entradas > 0 ? mensal / entradas * 100 : 0;
+  const hoje = new Date();
+  const mesesDesde = iso => {
+    if (!iso) return null;
+    const d = new Date(iso + 'T12:00:00');
+    return (hoje.getFullYear() - d.getFullYear()) * 12 + (hoje.getMonth() - d.getMonth());
+  };
+  const aRevisar = ccItems.filter(c => { const m = mesesDesde(c.revisado); return m == null || m >= 6; }).length;
+
+  document.getElementById('ass-badge').textContent = brl0(anual) + ' por ano';
+  document.getElementById('ass-metrics').innerHTML =
+    '<div class="metric"><div class="metric-label">Por mês</div><div class="metric-value">' + brl0(mensal) + '</div></div>' +
+    '<div class="metric"><div class="metric-label">Por ano</div><div class="metric-value red">' + brl0(anual) + '</div></div>' +
+    '<div class="metric"><div class="metric-label">Da renda</div><div class="metric-value">' + pctRenda.toFixed(1).replace('.', ',') + '%</div><div class="metric-sub">das entradas do mês</div></div>' +
+    '<div class="metric"><div class="metric-label">A revisar</div><div class="metric-value' + (aRevisar ? '" style="color:var(--warn)' : ' green') + '">' + aRevisar + '</div><div class="metric-sub">nunca ou há 6+ meses</div></div>';
+
+  const maior = Math.max(1, ...ccItems.map(c => +c.val || 0));
+  const ordem = ccItems.map((c, i) => ({ c, i })).sort((a, b) => (+b.c.val || 0) - (+a.c.val || 0));
+  lista.innerHTML = ordem.map(({ c, i }, pos) => {
+    const v = +c.val || 0;
+    const m = mesesDesde(c.revisado);
+    const rev = m == null ? '<span class="ass-warn">nunca revisado</span>'
+      : m >= 6 ? '<span class="ass-warn">revisado há ' + m + ' meses</span>'
+      : m === 0 ? 'revisado este mês'
+      : 'revisado há ' + m + (m > 1 ? ' meses' : ' mês');
+    return '<div class="ass-row">' +
+      '<div class="ass-top"><span>' + (pos < 3 && v > 0 ? '<b>' + (pos + 1) + '.</b> ' : '') + escHtml(c.name) + '</span>' +
+        '<span class="mono" style="font-size:13px">' + brl0(v * 12) + '<span style="font-size:11px;color:var(--muted)">/ano</span></span></div>' +
+      '<div class="ass-bar"><div style="width:' + (v / maior * 100).toFixed(1) + '%"></div></div>' +
+      '<div class="ass-meta"><span>' + brl(v) + '/mês · ' + rev + '</span>' +
+        '<button class="ass-rev" onclick="marcarRevisado(' + i + ')">revisei</button></div>' +
+    '</div>';
+  }).join('') || '<div style="font-size:12px;color:var(--muted);padding:6px 0">Nenhum item no cartão.</div>';
 }
 
 // GASTOS CHART
@@ -2393,6 +2450,7 @@ function saveData() {
     usd: document.getElementById('q-usd')?.value || '5.0568',
     sek: document.getElementById('q-sek')?.value || '0.5351',
     btc: document.getElementById('q-btc')?.value || '78363.04',
+    adiantamento: document.getElementById('venc-adiant')?.value || '',
   };
   clearTimeout(dbSaveTimeout);
   dbSaveTimeout = setTimeout(() => {
@@ -2426,6 +2484,7 @@ function applyData(data) {
     if (data.usd)          { const el = document.getElementById('q-usd');         if (el) el.value = data.usd; }
     if (data.sek)          { const el = document.getElementById('q-sek');         if (el) el.value = data.sek; }
     if (data.btc)          { const el = document.getElementById('q-btc');         if (el) el.value = data.btc; }
+    if (data.adiantamento !== undefined) { const el = document.getElementById('venc-adiant'); if (el) el.value = data.adiantamento; }
     const sid  = localStorage.getItem('sheets_id');
     const stab = localStorage.getItem('sheets_tab');
     if (sid)  { const el = document.getElementById('sheets-id');  if (el) el.value = sid; }
@@ -2464,7 +2523,6 @@ function renderAll() {
   renderAcoes();
   renderTx();
   renderCcItems();
-  renderMercItems();
   refreshCatDropdown();
   refreshCxSelect();
   updateNivel();
